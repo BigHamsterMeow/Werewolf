@@ -1,5 +1,5 @@
 import { preset, badCfg, badName, side, RULES } from './engine.js';
-const CF=window.WW_CONFIG||{},SOLO=!CF.url,/* 沒有連線設定時（Claude 裡的頁面），整局在這支手機跑，其他人都是 AI */$=i=>document.getElementById(i),KEY=SOLO?'wwsolo1':'wwnet1';
+const CF=window.WW_CONFIG||{},SOLO=!CF.url,/* 沒有連線設定時（Claude 裡的頁面），整局在這支手機跑，其他人都是 AI */$=i=>document.getElementById(i),KEY=(SOLO?'wwsolo1':'wwnet1')+(/^\d{1,2}$/.test(new URLSearchParams(location.search).get('d')||'')?'d'+new URLSearchParams(location.search).get('d'):'')/* 網址加 ?d=2 可在同一台電腦多開幾支「手機」測試 */;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 /*ART*/
 /*ROLES*/

@@ -287,7 +287,7 @@ async function handle(a, store) { const tok = String(a.tok || ''); if (!/^[a-z0-
 
 return {ROLES,side,pack,preset,RULES,badCfg,badName,act,view,handle}})();
 const {preset,badCfg,badName,side,RULES}=ENG;
-const CF=window.WW_CONFIG||{},SOLO=!CF.url,/* 沒有連線設定時（Claude 裡的頁面），整局在這支手機跑，其他人都是 AI */$=i=>document.getElementById(i),KEY=SOLO?'wwsolo1':'wwnet1';
+const CF=window.WW_CONFIG||{},SOLO=!CF.url,/* 沒有連線設定時（Claude 裡的頁面），整局在這支手機跑，其他人都是 AI */$=i=>document.getElementById(i),KEY=(SOLO?'wwsolo1':'wwnet1')+(/^\d{1,2}$/.test(new URLSearchParams(location.search).get('d')||'')?'d'+new URLSearchParams(location.search).get('d'):'')/* 網址加 ?d=2 可在同一台電腦多開幾支「手機」測試 */;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const ART={'狼人':'<path d="M48 88 33 74 21 60 13 40 15 10 34 25 48 21 62 25 81 10 83 40 75 60 63 74z"/><path class="d" d="m25 42 17 8-9 5zM71 42l-17 8 9 5zM41 68h14l-7 8zM20 20l11 9-9 9zM76 20l-11 9 9 9z"/>',
 '預言家':'<circle cx="48" cy="42" r="33"/><path d="M26 78h44l8 11H18z"/><path class="d" d="M20 42q28-27 56 0-28 27-56 0z"/><circle cx="48" cy="42" r="10"/><circle class="d" cx="48" cy="42" r="4"/>',
