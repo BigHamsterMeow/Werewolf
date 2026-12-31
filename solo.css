@@ -4,3 +4,6 @@
 #mine{min-height:64px;max-height:132px;overflow:auto;line-height:1.5}.tn{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tn b{color:var(--ink);font-size:16px;margin-right:9px}.tb3{display:grid;grid-template-columns:auto auto 1fr;gap:9px}.tb3.t2{grid-template-columns:auto 1fr}.tb3 .o{padding-inline:18px}.ty #dock{visibility:hidden}.ty .game .ctl{bottom:0;padding-bottom:12px}.fgap{height:14px;flex:none}
 #snd{position:absolute;right:62px;top:max(10px,env(safe-area-inset-top,0px));width:44px;height:44px;z-index:5;pointer-events:none}#snd[hidden]{display:none}
 .sw{display:flex;gap:8px;margin:0 0 10px;flex:none}.sw .scroll{display:flex;gap:7px;overflow-x:auto;flex:1;min-width:0;scrollbar-width:none;position:relative}.sw .chip{flex:none;font-size:14px;padding:4px 12px;white-space:nowrap}.sw .chip i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#d9d1c6;margin-right:7px;vertical-align:2px}.sw .chip.on i{background:#161312}.sw .nxp{background:#e4ded5;color:#161312;font-weight:700}
+
+/* 警長標記 */
+.st .sf{position:absolute;top:-5px;left:calc(50% + 9px);width:20px;height:20px;border-radius:50%;background:#e4ddd3;color:#1b1817;font:600 12px/20px var(--sans,system-ui);text-align:center;text-decoration:none;box-shadow:0 1px 4px #000a}

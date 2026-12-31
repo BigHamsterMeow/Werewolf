@@ -21,6 +21,9 @@ async def main():
         for _ in range(16):
           l=g.locator('[data-a=role]:not([disabled]),[data-a=opt]:not([disabled])');await l.nth(random.randrange(await l.count())).click()
         cfg=await g.evaluate("JSON.parse(localStorage.wwsolo1).set")
+      if os.environ.get('SHER'):
+        if not COMB:await C('summary')
+        await C('[data-a=opt][data-k=sher][data-v="1"]')
       await shot(f'form{gi}');await g.click('[data-a=create]');await g.wait_for_timeout(700)
       if await g.locator('[data-a=start]').count():await shot(f'lobby{gi}');await g.click('[data-a=start]')
       for step in range(1500):
@@ -28,6 +31,26 @@ async def main():
         if '結束' in h:break
         isg=await g.locator('.pg.gm').count()
         if isg:await shot(f'god{gi}_'+h[-2:])
+        k=h
+        if k=='競選警長':
+          await shot(f'run{gi}{isg}')
+          if isg:
+            n=await g.locator('.tb .st:not([disabled])').count()
+            for i in random.sample(range(n),min(n,3)):await g.locator('.tb .st:not([disabled])').nth(i).click();await g.wait_for_timeout(50)
+            await shot(f'run{gi}b');await C('#scr [data-a=next]')
+          elif not await C(random.choice(['[data-a=runy]','[data-a=runn]']),150):await C('.nxp',200) or await C('.sw .chip>>nth=0',200)
+          continue
+        if k=='移交警徽':
+          await shot(f'badge{gi}{isg}')
+          if await g.locator('.tb .st:not([disabled])').count():await g.locator('.tb .st:not([disabled])').first.click();await C('[data-a=bdg]')
+          elif not await C('#scr [data-a=next]',150):await C('.nxp',200) or await C('.sw .chip>>nth=0',200)
+          await shot(f'badge{gi}{isg}b');continue
+        if k=='決定發言順序':
+          await shot(f'order{gi}{isg}')
+          if not await C(f'[data-a=dir]>>nth={random.randrange(2)}',150):await C('.nxp',200) or await C('.sw .chip>>nth=0',200)
+          continue
+        if await g.locator('[data-a=quitQ]').count() and random.random()<.2:await shot(f'quit{gi}');await C('[data-a=quitQ]');await C('[data-a=boom]');continue
+        if '選警長' in h or '警長' in h:await shot(f'el_{h}{gi}{isg}')
         if await g.locator('#seen').count():
           r=await g.locator('#hold').bounding_box();await g.mouse.move(r['x']+150,r['y']+r['height']-20);await g.mouse.down();await g.wait_for_timeout(400);await g.mouse.up();await C('[data-a=ready]')
         elif await g.locator('#mine').count():await g.fill('#mine','我是好人。');await C('[data-a=send]')
