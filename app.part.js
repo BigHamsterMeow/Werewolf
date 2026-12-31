@@ -211,6 +211,19 @@ $('ph').addEventListener('toggle',e=>{const k=e.target.dataset?.d;if(k){S[k]=e.t
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('sh').hidden)shut();if(e.key==='Enter'&&e.target.id==='rn')A.rnok()});
 document.addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b||b.id==='hold'||b.disabled||b.classList.contains('st'))return;const c=b.getBoundingClientRect().width<=190?'jg':'pf';b.classList.remove('jg','pf');void b.offsetWidth;b.classList.add(c)},true);
 /*SOLO*/
-if(SOLO&&S.v2===undefined){S.v2=1;S.ai=1}if(S.scr==='set')S.scr='room';if(S.scr==='room'&&!S.in)S.scr='home';
+if(SOLO&&S.v2===undefined){S.v2=1;S.ai=1}if(S.scr==='set')S.scr='room';if(['new','guide','join'].includes(S.scr))S.scr='home';if(S.scr==='room'&&!S.in)S.scr='home';
 {const r=new URLSearchParams(location.search).get('r');if(/^\d{4}$/.test(r||'')){history.replaceState(null,'',location.pathname);if(S.in!==r){S.code=r;S.scr='join'}else S.scr='room'}}
-draw('sw');poll();awake();
+/* 從主畫面打開時，iPhone 回報的高度少了狀態列那一段，改用螢幕高度補滿 */
+const fit=()=>{const f=navigator.standalone&&innerWidth<innerHeight&&innerWidth<600;document.documentElement.style.setProperty('--vh',f?Math.max(innerHeight,screen.height)+'px':'100%')};fit();addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,300));
+/* 開場只在首頁播，約 2.5 秒，碰一下就跳過。正在房間裡或從邀請連結進來時直接進去 */
+async function opening(){const ph=$('ph'),im=$('still');if(S.scr!=='home'||matchMedia('(prefers-reduced-motion:reduce)').matches||!ph.animate)return draw('sw');
+ ph.classList.add('op0');draw('');await Promise.race([im.decode?.().catch(()=>{}),new Promise(r=>setTimeout(r,1500))]);if(S.scr!=='home')return ph.classList.remove('op0');
+ const P=ph.getBoundingClientRect(),b=im.getBoundingClientRect(),k=b.width/1153,x=b.left-P.left+576*k,y=b.top-P.top+564*k,R=411*k,a=-2.36,L=Math.PI*R,arc=d=>{const e=a+Math.PI*d;return `M${x+R*Math.cos(a)} ${y+R*Math.sin(a)}A${R} ${R} 0 0 ${d>0?1:0} ${x+R*Math.cos(e)} ${y+R*Math.sin(e)}`};
+ $('stage').insertAdjacentHTML('afterend',`<svg id="ring" aria-hidden="true"><defs><filter id="gl" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="7"/></filter><filter id="gd" x="-300%" y="-300%" width="700%" height="700%"><feGaussianBlur stdDeviation="7"/></filter></defs>${[1,-1].map(d=>`<path d="${arc(d)}" fill="none" stroke="#fff2dc" stroke-width="7" opacity=".55" filter="url(#gl)"/><path d="${arc(d)}" fill="none" stroke="#fffaf0" stroke-width="1.6" stroke-linecap="round"/>`).join('')}<circle class="g" cx="${x+R*Math.cos(a)}" cy="${y+R*Math.sin(a)}" r="13" filter="url(#gd)"/></svg>`);
+ const g=$('ring'),t0=performance.now();let done=false;ph.classList.remove('op0');ph.classList.add('op');
+ g.querySelectorAll('path').forEach(e=>{e.style.strokeDasharray=L+' '+L;e.animate({strokeDashoffset:[L,0]},{duration:1050,delay:160,easing:'cubic-bezier(.45,0,.2,1)',fill:'both'})});
+ g.querySelector('.g').animate([{transform:'scale(0)',opacity:0},{transform:'scale(1.7)',opacity:1,offset:.3},{transform:'scale(1)',opacity:.9}],{duration:900,fill:'both',easing:'ease-out'});
+ g.animate({opacity:[1,0]},{duration:800,delay:1250,fill:'both'});
+ const end=()=>{if(done)return;done=true;ph.classList.remove('op');g.remove();ph.removeEventListener('pointerdown',end,true)};ph.addEventListener('pointerdown',end,true);setTimeout(end,2750);
+ (function sweep(){if(done)return;const q=Math.min(1,Math.max(0,(performance.now()-t0-700)/1700));Moon.ang=2.35-2.6*Math.pow(1-q,3);if(q<1)requestAnimationFrame(sweep)})()}
+opening();poll();awake();
