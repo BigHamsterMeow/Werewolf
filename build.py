@@ -13,6 +13,7 @@ a=a.replace(imp,'const {preset,badCfg,badName,side,RULES}=ENG;').replace('/*SOLO
 css=p['css']+open('solo.css').read()
 body=p['body'].replace('</head>\n','').replace('<div id="toast"','<div id="snd" hidden></div>\n<div id="toast"')
 def page(head,pre):return head+css+'\n</style>\n</head>\n'+body+'\n'+pre+'<script type="module">\n'+eng+a+'</script>\n</body>\n</html>\n'
-open('index.html','w').write(page(p['head'],'<script src="config.js"></script>\n'))
+icon='<title>狼人殺</title>\n<link rel="icon" type="image/png" href="assets/icon-48.png"><link rel="apple-touch-icon" href="assets/icon-180.png"><link rel="manifest" href="manifest.webmanifest">'
+open('index.html','w').write(page(p['head'].replace('<title>狼人殺</title>',icon),'<script src="config.js"></script>\n'))
 h=p['head'].replace('<title>狼人殺</title>','<title>狼人殺</title>\n<meta name="claude:search" content="狼人殺遊戲。建立房間後由 AI 玩家補位，抽身份、夜晚行動、打字發言、聽 AI 講話、投票，玩到狼人或好人獲勝。暗黑風格的手機畫面，按住身份牌才會翻開。也叫 Werewolf、Mafia。">')
 open('solo.html','w').write(page(h,''))
