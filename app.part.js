@@ -215,15 +215,32 @@ if(SOLO&&S.v2===undefined){S.v2=1;S.ai=1}if(S.scr==='set')S.scr='room';if(['new'
 {const r=new URLSearchParams(location.search).get('r');if(/^\d{4}$/.test(r||'')){history.replaceState(null,'',location.pathname);if(S.in!==r){S.code=r;S.scr='join'}else S.scr='room'}}
 /* 從主畫面打開時，iPhone 回報的高度少了狀態列那一段，改用螢幕高度補滿 */
 const fit=()=>{const f=navigator.standalone&&innerWidth<innerHeight&&innerWidth<600;document.documentElement.style.setProperty('--vh',f?Math.max(innerHeight,screen.height)+'px':'100%')};fit();addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,300));
-/* 開場只在首頁播，約 2.5 秒，碰一下就跳過。正在房間裡或從邀請連結進來時直接進去 */
+/* 開場只在首頁播，約 4 秒，碰一下就跳過。正在房間裡或從邀請連結進來時直接進去。
+   一塊疊在首頁圖上的顯示卡畫布：黑幕加上光。光先從月球邊緣後面冒出來（日出），停一拍，再加速沿邊緣繞一圈；黑幕從光源開始往外退，狼就像被照亮 */
+const OFS=`precision highp float;uniform vec2 C;uniform float R,E,B,H,V,G,W;
+float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+void main(){vec2 p=(gl_FragCoord.xy-C)/R;float r=length(p),d=r-1.,px=1.2/R;vec2 n=vec2(-.7025,.7117);float a=acos(clamp(dot(p/max(r,.001),n),-1.,1.));
+ float o=smoothstep(-px,px*1.6,d),sf=mix(.1,1.15,smoothstep(0.,1.4,E)),m=1.-smoothstep(E-sf,E,a),near=exp(-a*1.05);m*=m;
+ float x=max(d,0.),y=min(d,0.),lv=m*(.2+.95*near)*W;
+ float line=exp(-x/(.0045+.006*near))*1.9,halo=exp(-x/.035)*.42,cor=exp(-x/.17)*.15;
+ float c=lv*(o*(line+halo+cor)+(1.-o)*(exp(y/.006)*.35+exp(y/.05)*.045));
+ vec2 q=n*(1.+H);float l=length(p-q),vis=mix(.16*exp(y/.09),1.,smoothstep(-.012,.02,d));
+ float s=B*vis*(.0011/(l*l+.00055)+.017/(l+.05)*exp(-l*2.6)+.05*exp(-l*1.7));
+ vec3 warm=mix(vec3(1.,.95,.87),vec3(1.,.74,.45),G),edge=mix(vec3(.93,.92,.9),vec3(1.,.8,.56),G);
+ vec3 col=edge*c+mix(warm,vec3(1.,.98,.94),clamp(s*.35,0.,1.))*s;col=1.-exp(-col*1.25);
+ float veil=1.-smoothstep(0.,1.,(V-length(p-n))/1.5);
+ col+=(h(gl_FragCoord.xy)-.5)/255.*1.5*step(.002,max(col.r,col.g));gl_FragColor=vec4(max(col,0.),clamp(max(veil,max(col.r,col.g)*.6),0.,1.));}`;
 async function opening(){const ph=$('ph'),im=$('still');if(S.scr!=='home'||matchMedia('(prefers-reduced-motion:reduce)').matches||!ph.animate)return draw('sw');
- ph.classList.add('op0');draw('');await Promise.race([im.decode?.().catch(()=>{}),new Promise(r=>setTimeout(r,1500))]);if(S.scr!=='home')return ph.classList.remove('op0');
- const P=ph.getBoundingClientRect(),b=im.getBoundingClientRect(),k=b.width/1153,x=b.left-P.left+576*k,y=b.top-P.top+564*k,R=411*k,a=-2.36,L=Math.PI*R,arc=d=>{const e=a+Math.PI*d;return `M${x+R*Math.cos(a)} ${y+R*Math.sin(a)}A${R} ${R} 0 0 ${d>0?1:0} ${x+R*Math.cos(e)} ${y+R*Math.sin(e)}`};
- $('stage').insertAdjacentHTML('afterend',`<svg id="ring" aria-hidden="true"><defs><filter id="gl" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="7"/></filter><filter id="gd" x="-300%" y="-300%" width="700%" height="700%"><feGaussianBlur stdDeviation="7"/></filter></defs>${[1,-1].map(d=>`<path d="${arc(d)}" fill="none" stroke="#fff2dc" stroke-width="7" opacity=".55" filter="url(#gl)"/><path d="${arc(d)}" fill="none" stroke="#fffaf0" stroke-width="1.6" stroke-linecap="round"/>`).join('')}<circle class="g" cx="${x+R*Math.cos(a)}" cy="${y+R*Math.sin(a)}" r="13" filter="url(#gd)"/></svg>`);
- const g=$('ring'),t0=performance.now();let done=false;ph.classList.remove('op0');ph.classList.add('op');
- g.querySelectorAll('path').forEach(e=>{e.style.strokeDasharray=L+' '+L;e.animate({strokeDashoffset:[L,0]},{duration:1050,delay:160,easing:'cubic-bezier(.45,0,.2,1)',fill:'both'})});
- g.querySelector('.g').animate([{transform:'scale(0)',opacity:0},{transform:'scale(1.7)',opacity:1,offset:.3},{transform:'scale(1)',opacity:.9}],{duration:900,fill:'both',easing:'ease-out'});
- g.animate({opacity:[1,0]},{duration:800,delay:1250,fill:'both'});
- const end=()=>{if(done)return;done=true;ph.classList.remove('op');g.remove();ph.removeEventListener('pointerdown',end,true)};ph.addEventListener('pointerdown',end,true);setTimeout(end,2750);
- (function sweep(){if(done)return;const q=Math.min(1,Math.max(0,(performance.now()-t0-700)/1700));Moon.ang=2.35-2.6*Math.pow(1-q,3);if(q<1)requestAnimationFrame(sweep)})()}
+ ph.classList.add('op0');draw('');const quit=()=>ph.classList.remove('op0');
+ await Promise.race([im.decode?.().catch(()=>{}),new Promise(r=>setTimeout(r,1500))]);if(S.scr!=='home')return quit();
+ const cv=document.createElement('canvas'),w=ph.clientWidth,h=ph.clientHeight,dpr=Math.min(devicePixelRatio||1,2),gl=cv.getContext('webgl',{premultipliedAlpha:true,antialias:false});cv.id='ring';cv.width=w*dpr;cv.height=h*dpr;cv.setAttribute('aria-hidden','true');
+ let U={};try{const p=gl.createProgram();for(const[t,x]of[[gl.VERTEX_SHADER,'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}'],[gl.FRAGMENT_SHADER,OFS]]){const o=gl.createShader(t);gl.shaderSource(o,x);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw gl.getShaderInfoLog(o);gl.attachShader(p,o)}gl.linkProgram(p);gl.useProgram(p);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.bindAttribLocation(p,0,'a');gl.linkProgram(p);gl.useProgram(p);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);for(const n of['C','R','E','B','H','V','G','W'])U[n]=gl.getUniformLocation(p,n)}catch(e){console.warn('開場略過',e);return quit()}
+ /* 光環的位置直接量首頁那張圖，才會完全疊在一起 */
+ const P=ph.getBoundingClientRect(),b=im.getBoundingClientRect(),k=b.width/1153;gl.viewport(0,0,cv.width,cv.height);gl.uniform2f(U.C,(b.left-P.left+576*k)*dpr,(h-(b.top-P.top+564*k))*dpr);gl.uniform1f(U.R,411*k*dpr);
+ $('stage').after(cv);const ss=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)},cl=(a,b,x)=>Math.min(1,Math.max(0,(x-a)/(b-a)));
+ let t0=0,done=false;const end=()=>{if(done)return;done=true;ph.classList.remove('op','op0');cv.remove();gl.getExtension('WEBGL_lose_context')?.loseContext();ph.removeEventListener('pointerdown',end,true)};ph.addEventListener('pointerdown',end,true);
+ requestAnimationFrame(function step(now){if(done)return;if(!t0){t0=now;ph.classList.remove('op0');ph.classList.add('op')}const t=(now-t0)/1000;
+  const rise=ss(.15,1.5,t),go=cl(1.8,2.95,t),run=1-Math.pow(1-Math.pow(go,2.7),1.7),out=1-ss(2.75,3.9,t),breath=1+.1*Math.sin(Math.max(0,t-1.1)*3.4)*(1-go);
+  gl.uniform1f(U.H,-.03+.034*rise);gl.uniform1f(U.B,Math.pow(ss(.1,1.5,t),1.8)*breath*(1+.9*ss(1.75,2.5,t)*(1-ss(2.5,3.1,t)))*out);gl.uniform1f(U.E,.02+.3*rise+run*4.2);gl.uniform1f(U.W,Math.pow(ss(.3,1.5,t),1.5)*(.75+.35*run)*out);gl.uniform1f(U.G,1-.85*ss(1.75,2.9,t));gl.uniform1f(U.V,-.02+4.1*Math.pow(ss(2.1,4,t),1.15)+4*ss(2.9,4.4,t));
+  gl.drawArrays(gl.TRIANGLES,0,3);if(t<3.6)Moon.ang=2.347;if(t>4.45&&!ph.getAnimations?.({subtree:true}).some(a=>/^op/.test(a.animationName)&&a.playState==='running'))return end();if(t>5.5)return end();requestAnimationFrame(step)})}
 opening();poll();awake();
