@@ -17,9 +17,12 @@ async function call(op,a={},quiet){if(busy&&!quiet)return false;if(!quiet)busy=t
 const act=(op,a={})=>call(op,{at:D?.id,...a});
 let pt;async function poll(){clearTimeout(pt);if(S.in&&!document.hidden&&(!SOLO||!D)){try{const d=await post('/rest/v1/rpc/ww_poll',{t:S.tok,v:D?ver:0},6000);if(bad>2)toast('');bad=0;take(d)}catch{if(++bad===3)toast('連線中斷，正在重新連線。',1)}}pt=setTimeout(poll,S.in?(D?.ph==='lobby'?1300:900):4000)}
 function gone(){S.in='';D=null;ver=0;save();if(S.scr==='room'||S.scr==='set'){shut();toast('你已經離開這個房間。');go('home','bk')}else if(S.scr==='home')draw()}
-function take(d){if(d.gone||d.view?.gone){if(S.in)gone();return}if(d.now)off=off?off*.8+(d.now-Date.now())*.2:d.now-Date.now();if(d.on){const a=on.join();on=d.on;if(a!==on.join()&&S.scr==='room'&&D&&!d.view)patch()}
- if(!d.view||d.v<ver)return;const o=D;D=d.view;ver=d.v;S.in=D.code;save();voice(o);if(S.scr==='room'){const ch=!o||o.ph!==D.ph||o.id!==D.id;if(ch){loc={};shutGame();run++;cover();draw('sw')}else{patch();if(shG&&pk.no&&!busy&&isGod()&&(D.votes?pk.no in D.votes&&!(pk.no in(o.votes||{})):D.jobs?.some(j=>j.no===pk.no&&(j.ok||j.res)))){shut();toast(nm(pk.no)+' 自己按好了。')}}}else if(S.scr==='home'&&!o)draw();if(SOLO)setTimeout(drive,0)}
-const patch=()=>{const y=$('scr').scrollTop;draw();$('scr').scrollTop=y};
+function take(d){if(d.gone||d.view?.gone){if(S.in)gone();return}if(d.now)off=off?off*.8+(d.now-Date.now())*.2:d.now-Date.now();if(d.on){const a=on.join();on=[...d.on].sort();if(a!==on.join()&&S.scr==='room'&&D&&!d.view)softP()}
+ if(!d.view||d.v<ver)return;const o=D;D=d.view;ver=d.v;S.in=D.code;save();voice(o);if(S.scr==='room'){const ch=!o||o.ph!==D.ph||o.id!==D.id;if(ch){loc={};shutGame();run++;cover();draw('sw')}else{softP();if(shG&&pk.no&&!busy&&isGod()&&(D.votes?pk.no in D.votes&&!(pk.no in(o.votes||{})):D.jobs?.some(j=>j.no===pk.no&&(j.ok||j.res)))){shut();toast(nm(pk.no)+' 自己按好了。')}}}else if(S.scr==='home'&&!o)draw();if(SOLO)setTimeout(drive,0)}
+/* 手指按著的時候先不重畫，不然按鈕會在放開前被換掉，變成按了沒反應 */
+let fDn=0,fLate=0;const softP=()=>{if(Date.now()-fDn<1500)fLate=1;else patch()},fUp=()=>setTimeout(()=>{fDn=0;if(fLate){fLate=0;if(S.scr==='room'&&D)patch()}},60);
+addEventListener('pointerdown',()=>{fDn=Date.now()},true);addEventListener('pointerup',fUp,true);addEventListener('pointercancel',fUp,true);
+const patch=()=>{fLate=0;const y=$('scr').scrollTop;draw();$('scr').scrollTop=y};
 
 /* ---- 念出來：由一支手機負責，AI 上帝時預設是房主的手機 ---- */
 const syn=window.speechSynthesis,speaker=()=>SOLO?false:S.spk===null?!!(D&&!D.god&&D.me.host):S.spk;let actx,sid=0;
