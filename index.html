@@ -120,13 +120,14 @@ input[type=range]{padding:0;height:44px;accent-color:#cfc7bd;border:0;background
 .op .home .ttl{animation:opT 1.5s 2.7s cubic-bezier(.16,.7,.2,1) both}@keyframes opT{from{opacity:0;transform:translateY(9px);filter:blur(7px)}}
 .op .home .hb>:not(.ttl),.op .home .ib{animation:opB 1.1s 3.15s cubic-bezier(.16,.7,.2,1) both}.op .home .hb>:nth-child(3){animation-delay:3.27s}.op .home .hb>:nth-child(4){animation-delay:3.39s}@keyframes opB{from{opacity:0;transform:translateY(10px)}}
 .op0 #stage{background:#000}
+#stp{position:absolute;top:0;left:0;width:1px;height:var(--st);visibility:hidden;pointer-events:none}
 
 </style>
 </head>
 <body>
 <div class="phone" id="ph">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="st" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9e3da"/><stop offset=".5" stop-color="#a89f94"/><stop offset="1" stop-color="#6e665e"/></linearGradient></defs></svg>
-<div id="stage" aria-hidden="true"><img id="still" src="assets/home.webp" alt=""><canvas id="moon"></canvas></div>
+<i id="stp" aria-hidden="true"></i><div id="stage" aria-hidden="true"><img id="still" src="assets/home.webp" alt=""><canvas id="moon"></canvas></div>
 <main id="scr"></main>
 <div id="dock" hidden><div class="kard" id="kard"><div class="flip" id="flip"><div class="face back" aria-hidden="true"><svg viewBox="0 0 304 430" fill="none"><rect x="13" y="13" width="278" height="404" rx="13" stroke="#6b625b" stroke-width="1.5"/><rect x="19" y="19" width="266" height="392" rx="9" stroke="#453e3a"/><path d="M170 92a62 62 0 1 0 36 98 50 50 0 1 1-36-98z" fill="url(#st)"/><path d="M108 248c22-40 44-92 52-136-2 50-20 104-52 136zM134 260c22-40 42-92 48-134 0 48-16 102-48 134zM160 268c18-34 36-82 42-122 0 46-14 92-42 122z" fill="#141110"/></svg></div><div class="face front" id="front"></div></div></div>
 <button id="hold" aria-label="按住查看身份"><span id="holdt">按住看身份</span><u></u></button></div>
@@ -452,7 +453,7 @@ void main(){
  /* 面具 */
  vec2 u=vec2(p.x,-(p.y+.09))/Z+.5;
  if(u.x>0.&&u.x<1.&&u.y>0.&&u.y<1.){
-  vec2 v=u+(tile(7.,u)-.42)*K,w=vec2(1.-v.x,v.y);float m=tile(6.,v),l=W[5]*lit(5.,v);
+  vec2 v=u+(tile(7.,u)-.42)*K,w=vec2(1.-v.x,v.y);vec2 b=smoothstep(vec2(0.),vec2(.012),v)*smoothstep(vec2(0.),vec2(.012),1.-v);float m=tile(6.,v)*b.x*b.y,l=W[5]*lit(5.,v);
   if(W[0]>.003)l+=W[0]*lit(0.,v);if(W[1]>.003)l+=W[1]*lit(1.,v);if(W[2]>.003)l+=W[2]*lit(2.,v);if(W[3]>.003)l+=W[3]*lit(3.,v);if(W[4]>.003)l+=W[4]*lit(4.,v);
   if(W[6]>.003)l+=W[6]*lit(1.,w);if(W[7]>.003)l+=W[7]*lit(2.,w);if(W[8]>.003)l+=W[8]*lit(3.,w);
   l+=mist*fall*.02;col=mix(col,l,m);
@@ -467,7 +468,7 @@ void main(){
  k=pow(k,vec3(.4545));k=vec3(.043,.039,.039)+k*(1.-vec3(.043,.039,.039));
  gl_FragColor=vec4(k+(hash(gl_FragCoord.xy+fract(T)*61.)-.5)*.026,1.);}`;
 /* 尺寸：S 是「模型的 1 單位等於幾個 CSS 像素」，靜態圖和畫布共用，切換時不會跳 */
-function layout(){const w=ph.clientWidth,h=ph.clientHeight,hb=document.querySelector('.hb');if(hb)H0=hb.offsetHeight;/* 光環頂端要在靈動島下面 */const tp=Math.max(30,(parseFloat(getComputedStyle($('toast')).top)||62)-62+10);S=Math.max(70,Math.min(w/3.4,(h-H0-tp+30)/3.05));cx=w/2;cy=tp+1.64*S;
+function layout(){const w=ph.clientWidth,h=ph.clientHeight,hb=document.querySelector('.hb');if(hb)H0=hb.offsetHeight;/* 放在靈動島和標題中間，略偏上；整張圖從光環頂到鬃毛尾約 3.25 S */const st=$('stp').offsetHeight,room=h-H0-st;S=Math.max(70,Math.min(w/3.4,(room-10)/3.25));cx=w/2;cy=st+Math.max(10,(room-3.25*S)*.46)+1.64*S;
  Object.assign(im.style,{width:4.2*S+'px',left:cx-2.1*S+'px',top:cy-2.2*S+'px'});dpr=Math.min(window.devicePixelRatio||1,slow?1.25:2);const W1=Math.round(w*dpr),H1=Math.round(h*dpr);if(cv.width!==W1||cv.height!==H1){cv.width=W1;cv.height=H1}if(gl&&cv.classList.contains('on')&&!raf)paint()}
 function noise(n=256){const a=new Uint8Array(n*n),R=new Float32Array(n*n).map(()=>Math.random());for(let y=0;y<n;y++)for(let x=0;x<n;x++){let v=0,k=.5,s=n/8;for(let o=0;o<5;o++){const m=n/s,fx=x/s,fy=y/s,ix=fx|0,iy=fy|0,u=fx-ix,t=fy-iy,uu=u*u*(3-2*u),tt=t*t*(3-2*t),g=(i,j)=>R[((j%m)*37+o*61)%n*n+((i%m)*53+o*17)%n];v+=k*((g(ix,iy)*(1-uu)+g(ix+1,iy)*uu)*(1-tt)+(g(ix,iy+1)*(1-uu)+g(ix+1,iy+1)*uu)*tt);k*=.5;s=Math.max(1,s/2)}a[y*n+x]=Math.min(255,v*262)}return a}
 async function boot(){const o={alpha:false,antialias:false,depth:false,powerPreference:'low-power',preserveDrawingBuffer:true},g2=cv.getContext('webgl2',o);gl=g2||cv.getContext('webgl',o);if(!gl)return;
@@ -494,7 +495,7 @@ const aim=e=>{if(!on||calm.matches)return;const b=ph.getBoundingClientRect(),x=e
 ph.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'||e.buttons)aim(e)});ph.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'&&!e.target.closest('button'))aim(e)});
 for(const n of['pointerup','pointercancel','pointerleave'])ph.addEventListener(n,()=>{if(tgt!==null)rel=performance.now()+1400});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelAnimationFrame(raf);raf=0}else if(on)play()});
-new ResizeObserver(()=>{if(on)layout()}).observe(ph);
+/* iPhone 剛打開時靈動島高度會先回報 0，晚一點才給對的，所以也要盯著它 */{const ro=new ResizeObserver(()=>{if(on)layout()});ro.observe(ph);ro.observe($('stp'))}
 const play=()=>{if(gl&&on&&!raf&&!calm.matches&&!document.hidden){last=0;raf=requestAnimationFrame(frame)}};
 return{show(){on=true;$('stage').hidden=false;layout();loading=loading||boot().catch(e=>{console.warn('首頁改用靜態圖',e);gl=null});loading.then(()=>{if(!gl||!on)return;layout();paint();cv.classList.add('on');if(!sliding)play()})},play,freeze(){cancelAnimationFrame(raf);raf=0;tgt=null},
  hide(){on=false;this.freeze();$('stage').hidden=true},set ang(v){ang=v;if(!raf&&cv.classList.contains('on'))paint()}}})();
@@ -823,12 +824,12 @@ async function opening(){const ph=$('ph'),im=$('still');if(S.scr!=='home'||match
  const cv=document.createElement('canvas'),w=ph.clientWidth,h=ph.clientHeight,dpr=Math.min(devicePixelRatio||1,2),gl=cv.getContext('webgl',{premultipliedAlpha:true,antialias:false});cv.id='ring';cv.width=w*dpr;cv.height=h*dpr;cv.setAttribute('aria-hidden','true');
  let U={};try{const p=gl.createProgram();for(const[t,x]of[[gl.VERTEX_SHADER,'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}'],[gl.FRAGMENT_SHADER,OFS]]){const o=gl.createShader(t);gl.shaderSource(o,x);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw gl.getShaderInfoLog(o);gl.attachShader(p,o)}gl.linkProgram(p);gl.useProgram(p);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.bindAttribLocation(p,0,'a');gl.linkProgram(p);gl.useProgram(p);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);for(const n of['C','R','E','B','H','V','G','W'])U[n]=gl.getUniformLocation(p,n)}catch(e){console.warn('開場略過',e);return quit()}
  /* 光環的位置直接量首頁那張圖，才會完全疊在一起 */
- const P=ph.getBoundingClientRect(),b=im.getBoundingClientRect(),k=b.width/1153;gl.viewport(0,0,cv.width,cv.height);gl.uniform2f(U.C,(b.left-P.left+576*k)*dpr,(h-(b.top-P.top+564*k))*dpr);gl.uniform1f(U.R,411*k*dpr);
+ const place=()=>{const W=ph.clientWidth,Hh=ph.clientHeight;if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(Hh*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(Hh*dpr)}const P=ph.getBoundingClientRect(),b=im.getBoundingClientRect(),k=b.width/1153;gl.viewport(0,0,cv.width,cv.height);gl.uniform2f(U.C,(b.left-P.left+576*k)*dpr,(Hh-(b.top-P.top+564*k))*dpr);gl.uniform1f(U.R,411*k*dpr)};
  $('stage').after(cv);const ss=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)},cl=(a,b,x)=>Math.min(1,Math.max(0,(x-a)/(b-a)));
  let t0=0,done=false;const end=()=>{if(done)return;done=true;ph.classList.remove('op','op0');cv.remove();gl.getExtension('WEBGL_lose_context')?.loseContext();ph.removeEventListener('pointerdown',end,true)};ph.addEventListener('pointerdown',end,true);
  requestAnimationFrame(function step(now){if(done)return;if(!t0){t0=now;ph.classList.remove('op0');ph.classList.add('op')}const t=(now-t0)/1000;
   const rise=ss(.15,1.5,t),go=cl(1.8,2.95,t),run=1-Math.pow(1-Math.pow(go,2.7),1.7),out=1-ss(2.75,3.9,t),breath=1+.1*Math.sin(Math.max(0,t-1.1)*3.4)*(1-go);
-  gl.uniform1f(U.H,-.03+.034*rise);gl.uniform1f(U.B,Math.pow(ss(.1,1.5,t),1.8)*breath*(1+.9*ss(1.75,2.5,t)*(1-ss(2.5,3.1,t)))*out);gl.uniform1f(U.E,.02+.3*rise+run*4.2);gl.uniform1f(U.W,Math.pow(ss(.3,1.5,t),1.5)*(.75+.35*run)*out);gl.uniform1f(U.G,1-.85*ss(1.75,2.9,t));gl.uniform1f(U.V,-.02+4.1*Math.pow(ss(2.1,4,t),1.15)+4*ss(2.9,4.4,t));
+  place();gl.uniform1f(U.H,-.03+.034*rise);gl.uniform1f(U.B,Math.pow(ss(.1,1.5,t),1.8)*breath*(1+.9*ss(1.75,2.5,t)*(1-ss(2.5,3.1,t)))*out);gl.uniform1f(U.E,.02+.3*rise+run*4.2);gl.uniform1f(U.W,Math.pow(ss(.3,1.5,t),1.5)*(.75+.35*run)*out);gl.uniform1f(U.G,1-.85*ss(1.75,2.9,t));gl.uniform1f(U.V,-.02+4.1*Math.pow(ss(2.1,4,t),1.15)+4*ss(2.9,4.4,t));
   gl.drawArrays(gl.TRIANGLES,0,3);if(t<3.6)Moon.ang=2.347;if(t>4.45&&!ph.getAnimations?.({subtree:true}).some(a=>/^op/.test(a.animationName)&&a.playState==='running'))return end();if(t>5.5)return end();requestAnimationFrame(step)})}
 opening();poll();awake();
 </script>

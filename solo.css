@@ -17,3 +17,4 @@
 .op .home .ttl{animation:opT 1.5s 2.7s cubic-bezier(.16,.7,.2,1) both}@keyframes opT{from{opacity:0;transform:translateY(9px);filter:blur(7px)}}
 .op .home .hb>:not(.ttl),.op .home .ib{animation:opB 1.1s 3.15s cubic-bezier(.16,.7,.2,1) both}.op .home .hb>:nth-child(3){animation-delay:3.27s}.op .home .hb>:nth-child(4){animation-delay:3.39s}@keyframes opB{from{opacity:0;transform:translateY(10px)}}
 .op0 #stage{background:#000}
+#stp{position:absolute;top:0;left:0;width:1px;height:var(--st);visibility:hidden;pointer-events:none}
